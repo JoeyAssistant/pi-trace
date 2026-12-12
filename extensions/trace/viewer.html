@@ -140,6 +140,7 @@
 </head>
 <body>
 <header>
+  <a id="h-list" href="/" hidden>‹ sessions</a>
   <span class="title">pi trace</span>
   <span id="h-sub" class="dim mono"></span>
   <input type="search" id="q" placeholder="filter… (prompt, output, tool args/results)">
@@ -465,7 +466,7 @@ $('#q').addEventListener('input', () => { if (sessionId) render(); });
 $('#collapse').addEventListener('click', () => { S.collapsed = !S.collapsed; S.open.clear(); $('#collapse').textContent = S.collapsed ? 'expand all' : 'collapse all'; render(); });
 $('#pause').addEventListener('click', () => { S.paused = !S.paused; $('#pause').textContent = S.paused ? 'resume' : 'pause'; setStatus(); if (!S.paused) { if (sessionId) load().then(schedule); else renderIndex(); } });
 $('#refresh').addEventListener('click', () => { failCount = 0; if (sessionId) load().then(schedule); else renderIndex(); });
-if (sessionId) { load().then(schedule); setInterval(setStatus, 1000); } else { renderIndex(); timer = setInterval(renderIndex, IDLE_MS); }
+if (sessionId) { const a = $('#h-list'); a.href = '/' + QS; a.hidden = false; load().then(schedule); setInterval(setStatus, 1000); } else { renderIndex(); timer = setInterval(renderIndex, IDLE_MS); }
 </script>
 </body>
 </html>

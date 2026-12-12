@@ -9,9 +9,11 @@
  * Install: pi install https://github.com/JoeyAssistant/pi-trace   then /reload
  *
  * Usage:  /trace          open viewer for the current session
- *         /trace list     open the session list
+ *         /trace show     print the viewer URL for the current session (no browser)
  *         /trace off|on   stop / resume recording (persisted in ~/.pi/traces/.disabled)
  *         /trace stop     stop the viewer server
+ *
+ * The session list is a page in the viewer itself: "‹ sessions" in the page header.
  *
  * Env:    PI_TRACE=0            disable recording (and /trace on)
  *         PI_TRACE_DIR          trace dir (default ~/.pi/traces)
@@ -308,8 +310,8 @@ export default function (pi: ExtensionAPI) {
   pi.on("model_select", (_e, ctx) => write({ t: "model", model: modelStr(ctx) }));
 
   pi.registerCommand("trace", {
-    description: "Trace viewer: /trace = open current session, /trace list = all sessions, /trace off|on = stop/resume recording, /trace stop = stop the viewer server",
-    getArgumentCompletions: (prefix) => ["list", "off", "on", "stop"].filter((s) => s.startsWith(prefix)).map((s) => ({ value: s, label: s })),
+    description: "Trace viewer: /trace = open current session, /trace show = print viewer URL, /trace off|on = stop/resume recording, /trace stop = stop the viewer server",
+    getArgumentCompletions: (prefix) => ["show", "off", "on", "stop"].filter((s) => s.startsWith(prefix)).map((s) => ({ value: s, label: s })),
     handler: async (args, ctx) => {
       const arg = args.trim();
       if (arg === "off" || arg === "on") {
@@ -330,7 +332,13 @@ export default function (pi: ExtensionAPI) {
       await ensureServer();
       const base = baseUrl();
       const k = TOKEN ? `?k=${TOKEN}` : "";
-      const target = arg === "list" || !sessionId ? `${base}/${k}` : `${base}/${sessionId.replace(/[^\w-]/g, "_")}${k}`;
+      const target = !sessionId ? `${base}/${k}` : `${base}/${sessionId.replace(/[^\w-]/g, "_")}${k}`;
+      if (arg === "show") {
+        // Port busy usually means another pi process is already serving the same trace dir,
+        // so the URL is valid either way — print it, never hide it behind an error.
+        ctx.ui.notify(`Trace: ${target}${server ? "" : " (server not started here — another pi process is likely serving it)"}${recording ? "" : " · recording is off"}`, "info");
+        return; // show only: no openBrowser(), no new tab
+      }
       openBrowser(target);
       ctx.ui.notify(`Trace: ${server ? target : "could not start server on " + HOST + ":" + PORT + " (port busy?) — opening anyway"}${recording ? "" : " · recording is off"}`, "info");
     },

@@ -23,11 +23,11 @@ If `git clone` over HTTPS to github.com is slow on your network, retry: pi re-at
 | Command | What it does |
 |---|---|
 | `/trace` | Open the viewer for the current session in your browser |
-| `/trace list` | Open the list of all recorded sessions |
+| `/trace show` | Print the viewer URL for the current session without opening a browser (starts the server if needed) |
 | `/trace off` / `/trace on` | Stop / resume recording (persisted across sessions) |
 | `/trace stop` | Stop the viewer server |
 
-In the page: `Space` pauses/resumes auto-refresh, `R` refreshes now, hover any ⓘ for a metric definition. The page polls every second while the agent is running, every 15 s when idle, and not at all while the tab is hidden.
+In the page: `Space` pauses/resumes auto-refresh, `R` refreshes now, hover any ⓘ for a metric definition. Click **‹ sessions** in the header to switch to another recorded session. The page polls every second while the agent is running, every 15 s when idle, and not at all while the tab is hidden.
 
 ## What you see
 
